@@ -1,5 +1,6 @@
 package com.spendr.app.kt.ui.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -20,6 +22,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.animation.animateColorAsState
@@ -27,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +43,45 @@ import androidx.compose.ui.unit.dp
 import com.spendr.app.kt.data.db.entity.CategoryEntity
 import com.spendr.app.kt.ui.components.pressScale
 import com.spendr.app.kt.ui.theme.SpendrTheme
+import kotlinx.coroutines.launch
+
+/**
+ * Modal sheet around [CategoryPickerContent]. The content fills the sheet's
+ * height, so swiping up expands it to full screen. Back always closes the
+ * sheet instead of first collapsing it to half height. [onSelect] runs after
+ * the sheet has animated away, so callers can move focus to the main window.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CategoryPickerSheet(
+    categories: List<CategoryEntity>,
+    selectedId: Long?,
+    onSelect: (Long) -> Unit,
+    onDismiss: () -> Unit,
+    recentCategoryIds: List<Long> = emptyList(),
+    onManage: (() -> Unit)? = null,
+) {
+    val sheetState = rememberModalBottomSheetState()
+    val scope = rememberCoroutineScope()
+    fun hideThen(action: () -> Unit) {
+        scope.launch { sheetState.hide() }.invokeOnCompletion { action() }
+    }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
+    ) {
+        BackHandler { hideThen(onDismiss) }
+        CategoryPickerContent(
+            categories = categories,
+            selectedId = selectedId,
+            onSelect = { id -> hideThen { onSelect(id) } },
+            recentCategoryIds = recentCategoryIds,
+            onManage = onManage?.let { manage -> { hideThen(manage) } },
+            modifier = Modifier.fillMaxHeight(),
+        )
+    }
+}
 
 /**
  * RN `CategoryPicker`: handle + titleLarge, pill search, 3-column grid,
@@ -75,7 +120,8 @@ fun CategoryPickerContent(
             contentPadding = PaddingValues(top = 8.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(360.dp),
+                .weight(1f, fill = false)
+                .heightIn(min = 360.dp),
         ) {
             items(ordered, key = { it.id }) { category ->
                 CategoryTile(

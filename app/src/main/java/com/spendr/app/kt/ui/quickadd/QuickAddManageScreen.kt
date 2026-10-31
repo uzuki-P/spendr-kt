@@ -67,7 +67,7 @@ import com.spendr.app.kt.ui.components.BouncySurface
 import com.spendr.app.kt.ui.components.BouncyTextButton
 import com.spendr.app.kt.ui.components.BouncyTonalButton
 import com.spendr.app.kt.ui.components.CategoryIconBadge
-import com.spendr.app.kt.ui.components.CategoryPickerContent
+import com.spendr.app.kt.ui.components.CategoryPickerSheet
 import com.spendr.app.kt.ui.components.MciIcon
 import com.spendr.app.kt.ui.components.ThemedTextField
 import com.spendr.app.kt.ui.theme.SpendrTheme
@@ -359,16 +359,15 @@ private fun QuickAddCreateSheet(
     }
 
     if (showCategoryPicker) {
-        ModalBottomSheet(onDismissRequest = { showCategoryPicker = false }) {
-            CategoryPickerContent(
-                categories = categories,
-                selectedId = categoryId,
-                onSelect = {
-                    categoryId = it
-                    showCategoryPicker = false
-                },
-            )
-        }
+        CategoryPickerSheet(
+            categories = categories,
+            selectedId = categoryId,
+            onSelect = {
+                categoryId = it
+                showCategoryPicker = false
+            },
+            onDismiss = { showCategoryPicker = false },
+        )
     }
 }
 

@@ -73,7 +73,7 @@ import com.spendr.app.kt.ui.components.BouncyButton
 import com.spendr.app.kt.ui.components.BouncyIconButton
 import com.spendr.app.kt.ui.components.BouncySurface
 import com.spendr.app.kt.ui.components.CategoryIconBadge
-import com.spendr.app.kt.ui.components.CategoryPickerContent
+import com.spendr.app.kt.ui.components.CategoryPickerSheet
 import com.spendr.app.kt.ui.components.MciIcon
 import com.spendr.app.kt.ui.components.epochMsToLocalDate
 import com.spendr.app.kt.ui.components.toEpochMs
@@ -140,13 +140,12 @@ fun ReceiptScreen(
         loaded = true
     }
 
-    if (showCategories) ModalBottomSheet(onDismissRequest = { showCategories = false }) {
-        CategoryPickerContent(
-            categories = categories,
-            selectedId = categoryId,
-            onSelect = { categoryId = it; showCategories = false },
-        )
-    }
+    if (showCategories) CategoryPickerSheet(
+        categories = categories,
+        selectedId = categoryId,
+        onSelect = { categoryId = it; showCategories = false },
+        onDismiss = { showCategories = false },
+    )
     if (showDatePicker) CalendarSheet(
         selectedDate = epochMsToLocalDate(date),
         onPick = { date = it.toEpochMs(); showDatePicker = false },

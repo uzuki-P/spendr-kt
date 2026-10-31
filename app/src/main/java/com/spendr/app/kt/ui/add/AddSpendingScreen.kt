@@ -34,6 +34,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.flow.first
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -80,7 +82,7 @@ import com.spendr.app.kt.ui.components.BouncySurface
 import com.spendr.app.kt.ui.components.BouncyTextButton
 import com.spendr.app.kt.ui.components.CalendarSheet
 import com.spendr.app.kt.ui.components.CategoryIconBadge
-import com.spendr.app.kt.ui.components.CategoryPickerContent
+import com.spendr.app.kt.ui.components.CategoryPickerSheet
 import com.spendr.app.kt.ui.components.MorphSurface
 import com.spendr.app.kt.ui.components.SegmentedGroup
 import com.spendr.app.kt.ui.components.SpendrTopBar
@@ -121,6 +123,18 @@ fun AddSpendingScreen(
     val noteFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val merchantFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val focusManager = LocalFocusManager.current
+    val windowInfo = androidx.compose.ui.platform.LocalWindowInfo.current
+    var focusNoteAfterCategory by remember { mutableStateOf(false) }
+
+    // Picking a category moves on to the note. The sheet is its own window,
+    // so wait until this window has focus again before focusing the field.
+    LaunchedEffect(focusNoteAfterCategory) {
+        if (!focusNoteAfterCategory) return@LaunchedEffect
+        androidx.compose.runtime.snapshotFlow { windowInfo.isWindowFocused }.first { it }
+        keypadVisible = false
+        noteFocus.requestFocus()
+        focusNoteAfterCategory = false
+    }
 
     // The custom keypad and the text fields never edit at the same time:
     // opening the keypad drops text focus (closing the system keyboard), and
@@ -241,21 +255,22 @@ fun AddSpendingScreen(
     }
 
     if (showCategoryPicker) {
-        ModalBottomSheet(onDismissRequest = { showCategoryPicker = false }) {
-            CategoryPickerContent(
-                categories = categories,
-                recentCategoryIds = recentCategoryIds,
-                selectedId = state.categoryId,
-                onSelect = {
-                    viewModel.setCategory(it)
-                    showCategoryPicker = false
-                },
-                onManage = {
-                    showCategoryPicker = false
-                    onOpenManageCategories()
-                },
-            )
-        }
+        CategoryPickerSheet(
+            categories = categories,
+            recentCategoryIds = recentCategoryIds,
+            selectedId = state.categoryId,
+            onSelect = {
+                viewModel.setCategory(it)
+                showCategoryPicker = false
+                focusStage = FocusStage.NOTE
+                focusNoteAfterCategory = true
+            },
+            onDismiss = { showCategoryPicker = false },
+            onManage = {
+                showCategoryPicker = false
+                onOpenManageCategories()
+            },
+        )
     }
 
     if (showQuickAddPicker) {
