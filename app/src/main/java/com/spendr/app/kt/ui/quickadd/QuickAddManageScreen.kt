@@ -362,10 +362,7 @@ private fun QuickAddCreateSheet(
         CategoryPickerSheet(
             categories = categories,
             selectedId = categoryId,
-            onSelect = {
-                categoryId = it
-                showCategoryPicker = false
-            },
+            onSelect = { categoryId = it },
             onDismiss = { showCategoryPicker = false },
         )
     }

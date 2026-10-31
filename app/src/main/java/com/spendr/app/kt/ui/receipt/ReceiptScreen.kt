@@ -143,7 +143,7 @@ fun ReceiptScreen(
     if (showCategories) CategoryPickerSheet(
         categories = categories,
         selectedId = categoryId,
-        onSelect = { categoryId = it; showCategories = false },
+        onSelect = { categoryId = it },
         onDismiss = { showCategories = false },
     )
     if (showDatePicker) CalendarSheet(

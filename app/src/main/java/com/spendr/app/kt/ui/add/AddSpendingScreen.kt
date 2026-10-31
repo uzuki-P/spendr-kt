@@ -53,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.tween
@@ -261,7 +262,6 @@ fun AddSpendingScreen(
             selectedId = state.categoryId,
             onSelect = {
                 viewModel.setCategory(it)
-                showCategoryPicker = false
                 focusStage = FocusStage.NOTE
                 focusNoteAfterCategory = true
             },
@@ -392,14 +392,21 @@ fun AddSpendingScreen(
                         corners = segmentCorners(1, 2),
                         onClick = { showCategoryPicker = true },
                         leading = {
-                            if (selectedCategory != null) {
-                                CategoryIconBadge(icon = selectedCategory.icon, color = selectedCategory.color, size = 40.dp)
-                            } else {
-                                com.spendr.app.kt.ui.components.MciIcon(
-                                    "shape-outline",
-                                    22.dp,
-                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                            // Fades to the new badge while the picker sheet slides away
+                            androidx.compose.animation.Crossfade(
+                                targetState = selectedCategory,
+                                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                                label = "categoryBadge",
+                            ) { category ->
+                                if (category != null) {
+                                    CategoryIconBadge(icon = category.icon, color = category.color, size = 40.dp)
+                                } else {
+                                    com.spendr.app.kt.ui.components.MciIcon(
+                                        "shape-outline",
+                                        22.dp,
+                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         },
                         label = "Category",
@@ -542,17 +549,24 @@ private fun FormRow(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
-                    value,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = when {
-                        valueError -> MaterialTheme.colorScheme.error
-                        valueMuted -> MaterialTheme.colorScheme.onSurfaceVariant
-                        else -> MaterialTheme.colorScheme.onSurface
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                val fade = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+                androidx.compose.animation.AnimatedContent(
+                    targetState = value,
+                    transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) },
+                    label = "formRowValue",
+                ) { shown ->
+                    Text(
+                        shown,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = when {
+                            valueError -> MaterialTheme.colorScheme.error
+                            valueMuted -> MaterialTheme.colorScheme.onSurfaceVariant
+                            else -> MaterialTheme.colorScheme.onSurface
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             com.spendr.app.kt.ui.components.MciIcon(
                 trailingGlyph,

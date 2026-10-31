@@ -48,8 +48,10 @@ import kotlinx.coroutines.launch
 /**
  * Modal sheet around [CategoryPickerContent]. The content fills the sheet's
  * height, so swiping up expands it to full screen. Back always closes the
- * sheet instead of first collapsing it to half height. [onSelect] runs after
- * the sheet has animated away, so callers can move focus to the main window.
+ * sheet instead of first collapsing it to half height. [onSelect] runs as soon
+ * as a tile is tapped, so the form updates while the sheet slides away;
+ * [onDismiss] runs once the slide has finished. Callers must keep the sheet
+ * composed until [onDismiss], or the closing animation is cut off.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,7 +77,10 @@ fun CategoryPickerSheet(
         CategoryPickerContent(
             categories = categories,
             selectedId = selectedId,
-            onSelect = { id -> hideThen { onSelect(id) } },
+            onSelect = { id ->
+                onSelect(id)
+                hideThen(onDismiss)
+            },
             recentCategoryIds = recentCategoryIds,
             onManage = onManage?.let { manage -> { hideThen(manage) } },
             modifier = Modifier.fillMaxHeight(),
