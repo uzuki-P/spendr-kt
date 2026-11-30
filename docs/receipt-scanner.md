@@ -32,10 +32,7 @@ TLS certificate. It rejects HTTP URLs, credentials in the URL, query strings,
 and fragments. Enter the base address without `/v1/jobs`. The client appends
 endpoint paths. `localhost` on the phone refers to the phone, not the server.
 
-The app's preset address is `https://vision-api.example.com`. This address
-does not grant access to the service. If using its private Tailscale route, the
-phone must connect to the permitted tailnet and have access to that host.
-For your own deployment, replace the address with your reachable HTTPS route.
+Enter your own reachable HTTPS base address in Settings -> Receipt scanner.
 Native Android requests do not need browser CORS configuration.
 
 Allow receipt uploads up to 12 MiB through the proxy, plus multipart overhead.

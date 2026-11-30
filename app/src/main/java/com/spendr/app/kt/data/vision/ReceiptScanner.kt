@@ -18,7 +18,7 @@ data class ScannedReceipt(
 )
 
 data class VisionConfiguration(
-    val url: String = "https://vision-api.example.com",
+    val url: String = "",
     val token: String = "",
     val provider: String = "",
     val model: String = "",

@@ -4,6 +4,26 @@ Native Android app in Kotlin and Jetpack Compose. The earlier React Native
 source repository has been deleted; archived screenshots and an APK remain for
 reference.
 
+## Download
+
+- [Download latest APK (`spendr-kt.apk`)](https://github.com/uzuki-P/spendr-kt/releases/latest/download/spendr-kt.apk)
+- [View latest GitHub Release](https://github.com/uzuki-P/spendr-kt/releases/latest)
+
+Signed release APKs are built automatically by GitHub Actions
+([`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml)) on
+pushes to `main`. Requires Android 8.0 (API 26) or newer.
+
+## Screenshots
+
+| Home | Transactions | Reports | Add Spending |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/demo/home.png" alt="Home screen" width="200" /> | <img src="docs/screenshots/demo/transactions.png" alt="Transactions screen" width="200" /> | <img src="docs/screenshots/demo/reports.png" alt="Reports screen" width="200" /> | <img src="docs/screenshots/demo/add-spending.png" alt="Add Spending screen" width="200" /> |
+
+See [`docs/screenshots/README.md`](docs/screenshots/README.md) for screenshot
+capture notes.
+
+## Variants
+
 The main and dev variants install side by side:
 
 | | Main | Dev |

@@ -17,21 +17,13 @@ The main app uses `com.spendr.app.kt`. The dev flavor uses
 
 | Path | What it is |
 | --- | --- |
-| `docs/screenshots/og/` | Historical React Native screenshots for visual comparison |
-| `docs/screenshots/spendr-kt/` | Current spendr-kt screens (emulator, restored test data) |
-| `docs/screenshots/README.md` | What each screenshot shows and what to compare |
-| `reference/og/spendr-og-live-release.apk` | Archived React Native APK for emulator comparison (git-ignored) |
-| `reference/og/spendr_backup.zip` | Private backup archive for restore testing (git-ignored) |
-
-The archived APK and backup zip are private local artifacts. The deleted React
-Native source cannot recreate the APK; use the archive when it is present.
+| `docs/screenshots/demo/` | Public mock-data screenshots used in `README.md` |
+| `docs/screenshots/README.md` | Screenshot inventory and capture notes |
 
 ## Emulator testing workflow
 
-A headless AVD `<AVD_NAME>` exists on this machine.
-
 ```bash
-# Boot (takes ~1 min):
+# Boot an Android emulator AVD:
 ~/Android/Sdk/emulator/emulator -avd <AVD_NAME> -no-window \
   -no-audio -no-boot-anim -gpu swiftshader_indirect &
 ~/Android/Sdk/platform-tools/adb wait-for-device shell \
@@ -41,15 +33,12 @@ A headless AVD `<AVD_NAME>` exists on this machine.
 adb install -r app/build/outputs/apk/mainApp/debug/app-mainApp-debug.apk
 adb install -r app/build/outputs/apk/dev/debug/app-dev-debug.apk
 
-# Import test data into either app: push the backup, then use the app's
-# Settings → Backup & restore → Restore backup and pick the file in the
-# system picker (navigate: hamburger → Downloads → the zip):
-adb push reference/og/spendr_backup.zip /sdcard/Download/
+# Seed realistic mock data in-app:
+# Open Settings -> Debug -> Seed debug data.
 
-# Screen capture (screenshots are 760x1999; the display is 945x2400 —
-# scale tap coordinates by ~1.243 x / ~1.201 y from screenshots):
+# Screen capture:
 adb exec-out screencap -p > screen.png
-adb shell uiautomator dump /sdcard/ui.xml   # then grep bounds for taps
+adb shell uiautomator dump /sdcard/ui.xml
 
 # Shut down when done:
 adb emu kill

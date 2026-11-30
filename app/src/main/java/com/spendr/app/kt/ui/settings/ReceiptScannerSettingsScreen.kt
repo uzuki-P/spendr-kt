@@ -108,6 +108,7 @@ fun ReceiptScannerSettingsScreen(container: AppContainer, onBack: () -> Unit) {
             }
             if (!loaded) { LoadingIndicator(); return@Column }
             OutlinedTextField(url, { url = it; message = null; error = null }, label = { Text("API address") },
+                placeholder = { Text("https://vision-api.example.com") },
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(token, { token = it; message = null; error = null }, label = { Text("API token") },
                 visualTransformation = PasswordVisualTransformation(), singleLine = true,

@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 # Wait for the android-apk GitHub Actions build of the pushed HEAD, then
-# fetch it with ci-fetch (dotconfig): the APK lands in _apk/, the GitHub
-# artifact is deleted, and the artifact store share link prints last. Reuses the
-# build the push started; dispatches one when there is none, for example
-# after a docs-only push.
+# download the built artifact into _apk/. Reuses the build the push started;
+# dispatches one when there is none, for example after a docs-only push.
 set -euo pipefail
 
 workflow=android-apk.yml
@@ -34,4 +32,9 @@ if [[ -z "$run_id" ]]; then
 fi
 
 gh run watch "$run_id" --exit-status
-ci-fetch --run "$run_id" "$PWD"
+if command -v ci-fetch >/dev/null 2>&1; then
+  ci-fetch --run "$run_id" "$PWD"
+else
+  mkdir -p _apk
+  gh run download "$run_id" --name spendr-kt-apk --dir _apk
+fi

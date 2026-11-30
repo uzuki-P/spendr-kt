@@ -23,20 +23,23 @@ stage-apk:
     cp app/build/outputs/apk/mainApp/release/app-mainApp-release.apk "$apk"
     echo "Built $apk"
 
-# Build the signed release APK with stage-apk and upload it
+# Build the signed release APK with stage-apk
 build-apk: stage-apk
     #!/usr/bin/env bash
     set -euo pipefail
-    # The newest staged release APK is the one stage-apk just wrote.
     apk="$(ls -t _apk/spendr-kt-*.apk | head -1)"
-    ${SHARE_CMD:-echo} "$(pwd)/$apk"
+    if [[ -n "${SHARE_CMD:-}" ]]; then
+        "$SHARE_CMD" "$(pwd)/$apk"
+    else
+        echo "Staged $apk"
+    fi
 
-# Wait for the GitHub Actions APK build of the pushed HEAD, save it in _apk/, and share it via artifact store.
+# Wait for the GitHub Actions APK build of the pushed HEAD and fetch it
 [linux]
 ci-apk:
     bash scripts/ci-apk
 
-# Build the dev release APK into _apk/DEV-spendr-kt-<version>-dev_<dd-mmm_HH-MM>.apk and upload it
+# Build the dev release APK into _apk/DEV-spendr-kt-<version>-dev_<dd-mmm_HH-MM>.apk
 build-apk-dev:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -47,4 +50,6 @@ build-apk-dev:
     apk="_apk/DEV-spendr-kt-${ver}-dev_${stamp}.apk"
     cp app/build/outputs/apk/dev/release/app-dev-release.apk "$apk"
     echo "Built $apk"
-    ${SHARE_CMD:-echo} "$(pwd)/$apk"
+    if [[ -n "${SHARE_CMD:-}" ]]; then
+        "$SHARE_CMD" "$(pwd)/$apk"
+    fi
